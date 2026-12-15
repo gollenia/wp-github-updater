@@ -47,3 +47,15 @@ try {
 }
 
 echo "10 assertions passed\n";
+function get_transient(string $key): string { return $GLOBALS['test_release_tag']; }
+$repo = \Contexis\WpGitHubUpdater\GitHubRepository::from('owner', 'plugin');
+$plugin = new \Contexis\WpGitHubUpdater\PluginMetadata('/plugin/plugin.php', 'plugin/plugin.php', 'plugin', 'plugin', []);
+$updater = new \Contexis\WpGitHubUpdater\WordPressPluginUpdater($plugin, $repo, new \Contexis\WpGitHubUpdater\GitHubReleaseProvider($repo));
+foreach (['v1.3.4', '1.3.4'] as $tag) {
+    $GLOBALS['test_release_tag'] = $tag;
+    $result = $updater->checkForUpdate((object) ['checked' => ['plugin/plugin.php' => '1.3.3']]);
+    assertSame('1.3.4', $result->response['plugin/plugin.php']->new_version);
+    assertSame("https://github.com/owner/plugin/releases/download/{$tag}/plugin.zip", $result->response['plugin/plugin.php']->package);
+}
+echo "Release tag checks passed\n";
+require __DIR__ . '/manual-check.php';

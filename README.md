@@ -2,6 +2,10 @@
 
 Small Composer package for WordPress plugin update checks based on GitHub releases.
 
+The plugin list includes a manual update check. It requires permission to update
+plugins, refreshes the cached GitHub release, and returns to the plugin list with
+the result. The existing authenticated REST endpoint remains available.
+
 ## Installation
 
 ```json
@@ -42,7 +46,7 @@ If you are also looking for reusable GitHub Actions, see:
 
 - `https://github.com/gollenia/github-actions`
 
-Your repository should use release tags without a `v` prefix, for example `1.2.3`.
+Release tags can use either `v1.2.3` or `1.2.3`.
 
 ## Releasing a plugin
 
@@ -80,7 +84,7 @@ running the binary outside the plugin root.
 The download URL for updates is built as:
 
 ```text
-https://github.com/<owner>/<repo>/releases/download/<version>/<repo>.zip
+https://github.com/<owner>/<repo>/releases/download/<tag>/<repo>.zip
 ```
 
 So your release asset should usually be named `<repo>.zip`.
