@@ -11,9 +11,24 @@ spl_autoload_register(static function (string $class): void {
 
 use Contexis\WpGitHubUpdater\Release\Version;
 use Contexis\WpGitHubUpdater\Release\ReleaseCommand;
+use Contexis\WpGitHubUpdater\GitHubRepository;
+use Contexis\WpGitHubUpdater\GitHubReleaseProvider;
+use Contexis\WpGitHubUpdater\PluginMetadata;
+use Contexis\WpGitHubUpdater\WordPressPluginUpdater;
 
 function assertSame(mixed $expected, mixed $actual): void { if ($expected !== $actual) throw new RuntimeException("Expected {$expected}, got {$actual}"); }
 function command(string $command, string $cwd): string { exec("cd " . escapeshellarg($cwd) . " && {$command} 2>&1", $out, $code); if ($code !== 0) throw new RuntimeException(implode(PHP_EOL, $out)); return implode(PHP_EOL, $out); }
+function get_transient(string $key): string { return $GLOBALS['test_release_tag']; }
+
+$repository = GitHubRepository::from('owner', 'plugin');
+$plugin = new PluginMetadata('/plugin/plugin.php', 'plugin/plugin.php', 'plugin', 'plugin', []);
+$updater = new WordPressPluginUpdater($plugin, $repository, new GitHubReleaseProvider($repository));
+foreach (['v1.3.4', '1.3.4'] as $tag) {
+	$GLOBALS['test_release_tag'] = $tag;
+	$updates = $updater->checkForUpdate((object) ['checked' => ['plugin/plugin.php' => '1.3.3']]);
+	assertSame('1.3.4', $updates->response['plugin/plugin.php']->new_version);
+	assertSame("https://github.com/owner/plugin/releases/download/{$tag}/plugin.zip", $updates->response['plugin/plugin.php']->package);
+}
 
 assertSame('1.2.4', (string) Version::fromString('1.2.3')->bump('patch'));
 assertSame('1.3.0', (string) Version::fromString('1.2.3')->bump('minor'));
@@ -46,4 +61,4 @@ try {
 	assertSame(true, str_contains($error->getMessage(), 'not clean'));
 }
 
-echo "10 assertions passed\n";
+echo "14 assertions passed\n";

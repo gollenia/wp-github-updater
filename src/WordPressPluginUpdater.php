@@ -114,7 +114,7 @@ final class WordPressPluginUpdater
 			'plugin' => $this->plugin->pluginSlug,
 			'new_version' => $release->version,
 			'url' => (string) ($data['PluginURI'] ?? ''),
-			'package' => $this->repository->downloadPackageUrl($release->version, $this->plugin->packageName),
+			'package' => $this->repository->downloadPackageUrl($release->tag, $this->plugin->packageName),
 			'requires' => (string) ($data['RequiresWP'] ?? ''),
 			'tested' => (string) ($data['Tested'] ?? ''),
 			'last_updated' => (string) ($data['LastUpdated'] ?? ''),
